@@ -8,6 +8,7 @@ import "./styles/table.css";
 import "./styles/diff.css";
 import "./styles/raw.css";
 import "./styles/loader.css";
+import "./styles/library.css";
 import "./styles/settings.css";
 
 import { initCopyCode } from "./islands/copy-code";

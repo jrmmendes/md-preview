@@ -145,6 +145,8 @@ export interface SlugInfo {
   slug: string;
   path: string;
   title: string;
+  /** Frontmatter tags used by the history panel, already trimmed. */
+  tags?: string[];
 }
 
 export interface SnapshotEvent {

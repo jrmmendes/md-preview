@@ -1,0 +1,388 @@
+/* History panel — geometry/typography ported from the reviewd queue tree.
+   All colors come from the active `--mdprv-*` theme tokens, so the panel
+   follows light, dark and `auto` themes (including runtime scheme changes). */
+
+.mdprv-history {
+  --lib-font: "Styrene B", "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --lib-mono: "Berkeley Mono", "Söhne Mono", ui-monospace, SFMono-Regular,
+    "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --lib-fs: 13.5px;
+  --lib-fs-tiny: 11.5px;
+  --lib-fs-micro: 11px;
+  --lib-radius-sm: 5px;
+  --lib-radius-md: 6px;
+  --lib-ease: cubic-bezier(.2, .7, .3, 1);
+  --lib-toggle-size: 24px;
+  --lib-content-pl: calc(1px + var(--lib-toggle-size) + 2px + 6px);
+
+  padding: 0;
+  background: var(--mdprv-surface-raised, var(--mdprv-surface, var(--mdprv-bg)));
+  border-left: 1px solid var(--mdprv-border);
+  box-shadow: var(--mdprv-shadow-panel, none);
+  color: var(--mdprv-fg);
+  font-family: var(--lib-font);
+  font-size: var(--lib-fs);
+  line-height: 1.5;
+}
+
+.mdprv-history *,
+.mdprv-history *::before,
+.mdprv-history *::after {
+  box-sizing: border-box;
+}
+
+.mdprv-history button {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- panel head ---------- */
+
+.mdprv-history .mdprv-lib-head {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: 2.55rem .9rem .45rem;
+}
+
+.mdprv-history .mdprv-lib-head-title {
+  font-family: var(--lib-font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--mdprv-muted);
+}
+
+.mdprv-lib-head-count {
+  margin-left: auto;
+  font-family: var(--lib-mono);
+  font-size: var(--lib-fs-micro);
+  color: var(--mdprv-faint, color-mix(in oklab, var(--mdprv-muted) 70%, transparent));
+  white-space: nowrap;
+}
+
+/* ---------- list shell ---------- */
+
+.mdprv-history-list {
+  margin: 0;
+  padding: .4rem .55rem 1.4rem;
+  list-style: none;
+  font-size: var(--lib-fs);
+}
+
+.mdprv-history-list li {
+  margin: 0;
+}
+
+.mdprv-history-list > .mdprv-lib-node:first-child {
+  margin-top: 5px;
+}
+
+/* ---------- queue tree ---------- */
+
+.mdprv-lib-node {
+  position: relative;
+  margin-bottom: 5px;
+  border: 1px solid color-mix(in oklab, var(--mdprv-border) 55%, transparent);
+  border-radius: var(--lib-radius-md);
+  list-style: none;
+  transition: border-color 180ms var(--lib-ease);
+}
+
+.mdprv-lib-node:has(> .mdprv-lib-row:hover) {
+  border-color: color-mix(in oklab, var(--mdprv-border-strong) 72%, transparent);
+}
+
+.mdprv-lib-node.is-open {
+  border-color: color-mix(in oklab, var(--mdprv-border-strong) 72%, transparent);
+}
+
+.mdprv-lib-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px 3px 2px 1px;
+  transition: background-color 180ms var(--lib-ease);
+}
+
+.mdprv-lib-toggle {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--lib-toggle-size);
+  height: var(--lib-toggle-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mdprv-faint, color-mix(in oklab, var(--mdprv-muted) 70%, transparent));
+  cursor: pointer;
+}
+
+.mdprv-lib-toggle:hover {
+  color: var(--mdprv-fg);
+}
+
+.mdprv-lib-toggle:focus-visible,
+.mdprv-lib-card:focus-visible,
+.mdprv-lib-close:focus-visible {
+  outline: 2px solid var(--mdprv-accent);
+  outline-offset: 1px;
+}
+
+.mdprv-lib-chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms var(--lib-ease);
+}
+
+.mdprv-lib-toggle[aria-expanded="true"] .mdprv-lib-chevron {
+  transform: rotate(90deg);
+}
+
+.mdprv-lib-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+  padding: 4px 6px;
+  color: var(--mdprv-fg);
+}
+
+.mdprv-lib-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mdprv-lib-node-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mdprv-fg);
+}
+
+.mdprv-lib-count {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--lib-mono);
+  font-size: var(--lib-fs-tiny);
+  font-weight: 400;
+  color: var(--mdprv-faint, color-mix(in oklab, var(--mdprv-muted) 70%, transparent));
+  white-space: nowrap;
+}
+
+/* Discreet stack pill: mono 10px uppercase, border-strong at 55%, 4% tint. */
+.mdprv-lib-tag {
+  flex: none;
+  align-self: center;
+  padding: 0 4px;
+  border: 1px solid color-mix(in oklab, var(--mdprv-border-strong) 55%, transparent);
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--mdprv-fg) 4%, transparent);
+  font-family: var(--lib-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mdprv-muted);
+  white-space: nowrap;
+}
+
+/* Animatable wrapper: 0fr → 1fr, no magic height. */
+.mdprv-lib-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  opacity: 0;
+  overflow: hidden;
+  transition: grid-template-rows 180ms var(--lib-ease), opacity 180ms var(--lib-ease);
+}
+
+.mdprv-lib-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.mdprv-lib-collapse > .mdprv-lib-children {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mdprv-lib-collapse.is-open > .mdprv-lib-children {
+  overflow: visible;
+}
+
+.mdprv-lib-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- item cards ---------- */
+
+.mdprv-lib-item {
+  position: relative;
+  margin: 0;
+  list-style: none;
+}
+
+.mdprv-lib-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 7px 1.7rem 7px var(--lib-content-pl);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--mdprv-fg);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 180ms var(--lib-ease);
+}
+
+.mdprv-lib-children > .mdprv-lib-item:first-child .mdprv-lib-card {
+  border-top: 1px solid color-mix(in oklab, var(--mdprv-border) 55%, transparent);
+  padding-top: 9px;
+}
+
+.mdprv-lib-children > .mdprv-lib-item + .mdprv-lib-item .mdprv-lib-card {
+  border-top: 1px solid color-mix(in oklab, var(--mdprv-border) 55%, transparent);
+}
+
+.mdprv-lib-children > .mdprv-lib-item:last-child .mdprv-lib-card {
+  border-bottom-right-radius: calc(var(--lib-radius-md) - 1px);
+  border-bottom-left-radius: calc(var(--lib-radius-md) - 1px);
+}
+
+.mdprv-lib-card,
+.mdprv-lib-card:hover,
+.mdprv-lib-card:focus {
+  text-decoration: none;
+}
+
+.mdprv-lib-card:hover {
+  background: color-mix(in oklab, var(--mdprv-fg) 5%, transparent);
+}
+
+.mdprv-lib-card.is-active {
+  background: color-mix(in oklab, var(--mdprv-accent) 9%, transparent);
+}
+
+/* 2px selection bar on the container edge, without changing the title. */
+.mdprv-lib-card.is-active::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--mdprv-accent);
+}
+
+.mdprv-lib-item-title {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--lib-fs);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mdprv-fg);
+}
+
+.mdprv-lib-item-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mdprv-lib-item-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+/* Close button keeps the old affordance but with the panel palette. */
+.mdprv-lib-close {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lib-radius-sm);
+  background: none;
+  color: var(--mdprv-muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms var(--lib-ease), color 150ms var(--lib-ease), background-color 150ms var(--lib-ease);
+}
+
+.mdprv-lib-item:hover .mdprv-lib-close,
+.mdprv-lib-close:focus-visible {
+  opacity: 1;
+}
+
+.mdprv-lib-close:hover {
+  color: var(--mdprv-fg);
+  background: color-mix(in oklab, var(--mdprv-fg) 7%, transparent);
+}
+
+.mdprv-lib-close:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+@media (hover: none) {
+  .mdprv-lib-close {
+    opacity: .55;
+  }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mdprv-lib-node,
+  .mdprv-lib-row,
+  .mdprv-lib-card,
+  .mdprv-lib-collapse,
+  .mdprv-lib-chevron,
+  .mdprv-lib-close {
+    transition: none;
+  }
+}

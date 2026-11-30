@@ -48,6 +48,47 @@ function readDisk(filePath: string): string | null {
   }
 }
 
+/** Frontmatter tags rendered by the history panel, normalized to strings. */
+function normalizeTags(value: unknown): string[] {
+  const raw = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? value.split(",")
+      : [];
+  const tags: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string") {
+      continue;
+    }
+    const tag = entry.trim();
+    if (tag === "" || tags.includes(tag)) {
+      continue;
+    }
+    tags.push(tag);
+  }
+  return tags;
+}
+
+function libraryTags(entry: SlugEntry): string[] | undefined {
+  if (entry.path && !isMarkdownPath(entry.path)) {
+    return undefined;
+  }
+  let content = entry.content;
+  if (content === null || content === undefined) {
+    content = entry.path ? readDisk(entry.path) : null;
+  }
+  if (typeof content !== "string") {
+    return undefined;
+  }
+  try {
+    const { data } = parseFrontmatter(content);
+    const tags = normalizeTags(data.tags);
+    return tags.length > 0 ? tags : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function titleFor(entry: SlugEntry): string {
   let content = entry.content;
   if (content === null || content === undefined) {
@@ -79,11 +120,18 @@ export function createSlugRegistry(callbacks: WatchCallbacks = {}): SlugRegistry
   function list(): SlugInfo[] {
     const entries = Array.from(slugs.entries());
     entries.reverse();
-    return entries.map(([slug, entry]) => ({
-      slug,
-      path: entry.path,
-      title: titleFor(entry) || slug,
-    }));
+    return entries.map(([slug, entry]) => {
+      const info: SlugInfo = {
+        slug,
+        path: entry.path,
+        title: titleFor(entry) || slug,
+      };
+      const tags = libraryTags(entry);
+      if (tags) {
+        info.tags = tags;
+      }
+      return info;
+    });
   }
 
   function watchSlug(slug: string): void {
@@ -97,7 +145,8 @@ export function createSlugRegistry(callbacks: WatchCallbacks = {}): SlugRegistry
         if (!current || !current.path) {
           return;
         }
-        const before = titleFor(current);
+        const beforeTitle = titleFor(current);
+        const beforeTags = libraryTags(current);
         const data = readDisk(current.path);
         if (data === null) {
           return;
@@ -105,7 +154,10 @@ export function createSlugRegistry(callbacks: WatchCallbacks = {}): SlugRegistry
         current.content = data;
         current.version = (current.version || 0) + 1;
         callbacks.onVersion?.(slug, current.version);
-        if (titleFor(current) !== before) {
+        if (
+          titleFor(current) !== beforeTitle ||
+          JSON.stringify(libraryTags(current)) !== JSON.stringify(beforeTags)
+        ) {
           callbacks.onSlugs?.(list());
         }
       });
